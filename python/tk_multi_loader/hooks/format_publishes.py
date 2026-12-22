@@ -87,14 +87,14 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the list view in respect to returned (main_text, small_text):
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
 
         """
         sg_data = self.shotgun_model.get_sg_data(model_index)
@@ -170,14 +170,14 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the list view in respect to returned (main_text, small_text):
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
 
         """
         sg_data, field_value = self.tk_multi_loader.model_item_data.get_item_data(
@@ -250,15 +250,15 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the thumbnail view in respect to returned (header_text, details_text):
-             --------------    --------------    --------------
-            |              |  |              |  |              |
-            |              |  |              |  |              |
-            |  Thumbnail   |  |  Thumbnail   |  |  Thumbnail   |
-            |              |  |              |  |              |
-            |______________|  |______________|  |______________|
-            | header_text  |  | header_text  |  | header_text  |
-            | details_text |  | details_text |  | details_text |
-             --------------    --------------    --------------
+            ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+            │              │  │              │  │              │
+            │              │  │              │  │              │
+            │  Thumbnail   │  │  Thumbnail   │  │  Thumbnail   │
+            │              │  │              │  │              │
+            ├──────────────┤  ├──────────────┤  ├──────────────┤
+            │ header_text  │  │ header_text  │  │ header_text  │
+            │ details_text │  │ details_text │  │ details_text │
+            └──────────────┘  └──────────────┘  └──────────────┘
 
         """
         sg_data = self.shotgun_model.get_sg_data(model_index)
@@ -339,15 +339,15 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the thumbnail view in respect to returned (header_text, details_text):
-             --------------    --------------    --------------
-            |              |  |              |  |              |
-            |              |  |              |  |              |
-            |  Thumbnail   |  |  Thumbnail   |  |  Thumbnail   |
-            |              |  |              |  |              |
-            |______________|  |______________|  |______________|
-            | header_text  |  | header_text  |  | header_text  |
-            | details_text |  | details_text |  | details_text |
-             --------------    --------------    --------------
+            ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+            │              │  │              │  │              │
+            │              │  │              │  │              │
+            │  Thumbnail   │  │  Thumbnail   │  │  Thumbnail   │
+            │              │  │              │  │              │
+            ├──────────────┤  ├──────────────┤  ├──────────────┤
+            │ header_text  │  │ header_text  │  │ header_text  │
+            │ details_text │  │ details_text │  │ details_text │
+            └──────────────┘  └──────────────┘  └──────────────┘
 
         """
         sg_data, field_value = self.tk_multi_loader.model_item_data.get_item_data(
