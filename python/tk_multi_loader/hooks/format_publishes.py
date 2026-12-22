@@ -9,7 +9,7 @@
 .. versionadded:: 1.25.6-th.1.1.0
 
 This is called by the various delegate classes to format the text used for the
-list/thumbnail views.
+list/thumbnail/history views.
 
 Having it as a hook allows for customization depending on the context this Loader app is
 running in e.g.:
@@ -31,6 +31,7 @@ from sgtk.platform.qt import QtCore
 __all__ = ("BaseFormatPublishes",)
 
 if TYPE_CHECKING:
+    from tk_multi_loader.delegate_publish_history import PublishHistoryWidget
     from tk_multi_loader.delegate_publish_list import PublishListWidget
     from tk_multi_loader.delegate_publish_thumb import PublishThumbWidget
 
@@ -394,3 +395,44 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             header_text = field_value
 
         widget.set_text(header_text, details_text)
+
+    def format_history_publish(
+        self,
+        model_index: QtCore.QModelIndex,
+        widget: PublishHistoryWidget,
+    ) -> None:
+        """Format history widget for the PublishedFile item at given index.
+
+        .. code-block:: text
+
+            Layout of the history view in respect to returned (header_text, body_text):
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ header_text                         │
+            │           │ body_text                           │
+            └───────────┴─────────────────────────────────────┘
+
+        """
+        sg_item = self.shotgun_model.get_sg_data(model_index)
+
+        header_str = "<b style='color:#2C93E2'>Version %03d</b>" % (
+            sg_item.get("version_number") or 0
+        )
+
+        try:
+            created_unixtime = sg_item.get("created_at")
+            date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
+                "%Y-%m-%d %H:%M"
+            )
+            header_str += "&nbsp;&nbsp;<small>(%s)</small>" % date_str
+        except:
+            pass
+
+        # set the little description bit next to the artist icon
+        desc_str = sg_item.get("description") or "No Description Given"
+        # created_by is set to None if the user has been deleted.
+        if sg_item.get("created_by") and sg_item["created_by"].get("name"):
+            author_str = sg_item["created_by"].get("name")
+        else:
+            author_str = "Unspecified User"
+        body_str = "<i>%s</i>: %s<br>" % (author_str, desc_str)
+        widget.set_text(header_str, body_str)

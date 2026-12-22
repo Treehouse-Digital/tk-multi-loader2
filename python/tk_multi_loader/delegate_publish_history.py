@@ -9,8 +9,6 @@
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
 import sgtk
-import datetime
-
 from sgtk.platform.qt import QtCore, QtGui
 
 # import the shotgun_model and view modules from the shotgun utils framework
@@ -19,6 +17,7 @@ shotgun_model = sgtk.platform.import_framework(
 )
 shotgun_view = sgtk.platform.import_framework("tk-framework-qtwidgets", "views")
 
+from .hooks.format_publishes import BaseFormatPublishes
 from .ui.widget_publish_history import Ui_PublishHistoryWidget
 
 
@@ -143,6 +142,12 @@ class SgPublishHistoryDelegate(shotgun_view.EditSelectedWidgetDelegate):
         self._status_model = status_model
         self._action_manager = action_manager
 
+        app: sgtk.platform.Application = sgtk.platform.current_bundle()
+        self._format_hook = app.create_hook_instance(
+            app.get_setting("format_publishes_hook"),
+            base_class=BaseFormatPublishes,
+        )
+
     def _create_widget(self, parent):
         """
         Widget factory as required by base class. The base class will call this
@@ -206,39 +211,7 @@ class SgPublishHistoryDelegate(shotgun_view.EditSelectedWidgetDelegate):
             thumb = icon.pixmap(512)
             widget.set_thumbnail(thumb)
 
-        # fill in the rest of the widget based on the raw sg data
-        # this is not totally clean separation of concerns, but
-        # introduces a coupling between the delegate and the model.
-        # but I guess that's inevitable here...
-
-        sg_item = shotgun_model.get_sg_data(model_index)
-
-        # First do the header - this is on the form
-        # v004 (2014-02-21 12:34)
-
-        header_str = ""
-        header_str += "<b style='color:#2C93E2'>Version %03d</b>" % (
-            sg_item.get("version_number") or 0
-        )
-
-        try:
-            created_unixtime = sg_item.get("created_at")
-            date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
-                "%Y-%m-%d %H:%M"
-            )
-            header_str += "&nbsp;&nbsp;<small>(%s)</small>" % date_str
-        except:
-            pass
-
-        # set the little description bit next to the artist icon
-        desc_str = sg_item.get("description") or "No Description Given"
-        # created_by is set to None if the user has been deleted.
-        if sg_item.get("created_by") and sg_item["created_by"].get("name"):
-            author_str = sg_item["created_by"].get("name")
-        else:
-            author_str = "Unspecified User"
-        body_str = "<i>%s</i>: %s<br>" % (author_str, desc_str)
-        widget.set_text(header_str, body_str)
+        self._format_hook.format_history_publish(model_index, widget)
 
     def sizeHint(self, style_options, model_index):
         """
