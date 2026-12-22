@@ -9,7 +9,8 @@
 .. versionadded:: 1.25.6-th.1.1.0
 
 This is called by the various delegate classes to format the text used for the
-list/thumbnail/history views.
+list/thumbnail/history views, matching original logic as of ``v1.25.6``, including any
+hard-coded colors, HTML formatting, etc.
 
 Having it as a hook allows for customization depending on the context this Loader app is
 running in e.g.:
@@ -17,7 +18,17 @@ running in e.g.:
 - An asset library project vs a production VFX project
 - Different DCCs
 - Highlight specific publishes related to current shot/asset
+- Alter details table HTML contents
+- Customise (non-selected) publish items' tooltips
 
+``sg_data`` has been chosen as the standardised name here for any SG data associated or
+fetched for a given publish item i.e. via any of::
+
+    shotgun_model.get_sg_data(model_index)
+    item.get_sg_data()
+
+Elsewhere, this data may be referred interchangeably as variables named ``sg_item`` or
+``sg_data``.
 """
 
 from __future__ import annotations
@@ -407,25 +418,32 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         model_index: QtCore.QModelIndex,
         widget: PublishHistoryWidget,
     ) -> None:
-        """Format history widget for the PublishedFile item at given index.
+        """Format the per-version (history row) widget at the given index.
 
         .. code-block:: text
 
             Layout of the history view in respect to returned (header_text, body_text):
-            ┌───────────┬─────────────────────────────────────┐
-            │ Thumbnail │ header_text                         │
-            │           │ body_text                           │
-            └───────────┴─────────────────────────────────────┘
+
+            <table>... from *_details_table_html() ... </table>
+
+            ┌───────────┬────────────────────┐
+            │ Thumbnail │ header_str         │
+            │           │ body_str           │
+            └───────────┴────────────────────┘
+            ┌───────────┬────────────────────┐
+            │ Thumbnail │ header_str         │
+            │           │ body_str           │
+            └───────────┴────────────────────┘
 
         """
-        sg_item = self.shotgun_model.get_sg_data(model_index)
+        sg_data = self.shotgun_model.get_sg_data(model_index)
 
         header_str = "<b style='color:#2C93E2'>Version %03d</b>" % (
-            sg_item.get("version_number") or 0
+            sg_data.get("version_number") or 0
         )
 
         try:
-            created_unixtime = sg_item.get("created_at")
+            created_unixtime = sg_data.get("created_at")
             date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
                 "%Y-%m-%d %H:%M"
             )
@@ -434,10 +452,10 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             pass
 
         # set the little description bit next to the artist icon
-        desc_str = sg_item.get("description") or "No Description Given"
+        desc_str = sg_data.get("description") or "No Description Given"
         # created_by is set to None if the user has been deleted.
-        if sg_item.get("created_by") and sg_item["created_by"].get("name"):
-            author_str = sg_item["created_by"].get("name")
+        if sg_data.get("created_by") and sg_data["created_by"].get("name"):
+            author_str = sg_data["created_by"].get("name")
         else:
             author_str = "Unspecified User"
         body_str = "<i>%s</i>: %s<br>" % (author_str, desc_str)
@@ -550,6 +568,44 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         the details panel.
         """
         return "<table>%s</table>" % _make_table_row("Name", item.text())
+
+    def publish_item_tooltip_text(self, sg_data) -> str:
+        """Calculate the tooltip text for a publish item.
+
+        This is usually triggered when the item is created.
+        """
+        tooltip = "<b>Name:</b> %s" % (sg_data.get("code") or "No name given.")
+
+        # Version 012 by John Smith at 2014-02-23 10:34
+        if not isinstance(sg_data.get("created_at"), datetime.datetime):
+            created_unixtime = sg_data.get("created_at") or 0
+            date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
+                "%Y-%m-%d %H:%M"
+            )
+        else:
+            date_str = sg_data.get("created_at").strftime("%Y-%m-%d %H:%M")
+
+        # created_by is set to None if the user has been deleted.
+        if sg_data.get("created_by") and sg_data["created_by"].get("name"):
+            author_str = sg_data["created_by"].get("name")
+        else:
+            author_str = "Unspecified User"
+
+        version = sg_data.get("version_number")
+        vers_str = "%03d" % version if version is not None else "N/A"
+
+        tooltip += "<br><br><b>Version:</b> %s by %s at %s" % (
+            vers_str,
+            author_str,
+            date_str,
+        )
+        tooltip += "<br><br><b>Path:</b> %s" % (
+            (sg_data.get("path") or {}).get("local_path")
+        )
+        tooltip += "<br><br><b>Description:</b> %s" % (
+            sg_data.get("description") or "No description given."
+        )
+        return tooltip
 
 
 def _make_table_row(left, right):
