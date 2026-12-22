@@ -465,7 +465,7 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         self,
         status_model: SgStatusModel,
         item: shotgun_model.ShotgunStandardItem,
-        sg_data,
+        sg_data: dict,
     ) -> str:
         """Return ``<table>...</table>`` HTML for the details table for a publish."""
         if sg_data.get("name") is None:
@@ -524,7 +524,7 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         self,
         status_model: SgStatusModel,
         item: shotgun_model.ShotgunStandardItem,
-        sg_data,
+        sg_data: dict,
     ) -> str:
         """Return ``<table>...</table>`` HTML for the details table for a folder.
 
@@ -569,7 +569,7 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         """
         return "<table>%s</table>" % _make_table_row("Name", item.text())
 
-    def publish_item_tooltip_text(self, sg_data) -> str:
+    def publish_item_tooltip_text(self, sg_data: dict) -> str:
         """Calculate the tooltip text for a publish item.
 
         This is usually triggered when the item is created.

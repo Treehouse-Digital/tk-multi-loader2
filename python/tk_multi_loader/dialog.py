@@ -853,7 +853,7 @@ class AppDialog(QtGui.QWidget):
                     self.ui.detail_playback_btn.setVisible(False)
                     self._current_version_detail_playback_url = None
 
-                table_html = call_method("folder_details_table_html", sg_data=sg_data)
+                table_html = call_method("publish_details_table_html", sg_data=sg_data)
                 self.ui.details_header.setText(table_html)
 
                 # tell details pane to load stuff
