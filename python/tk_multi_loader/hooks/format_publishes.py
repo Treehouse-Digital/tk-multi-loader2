@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from tk_multi_loader.delegate_publish_history import PublishHistoryWidget
     from tk_multi_loader.delegate_publish_list import PublishListWidget
     from tk_multi_loader.delegate_publish_thumb import PublishThumbWidget
+    from tk_multi_loader.model_status import SgStatusModel
 
 
 class BaseFormatPublishes(sgtk.get_hook_baseclass()):
@@ -73,6 +74,13 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             "tk_multi_loader"
         )
 
+    @property
+    def publish_type_name_role(self) -> str:
+        """Alias to ``SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE``."""
+        return (
+            self.tk_multi_loader.model_latestpublish.SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE
+        )
+
     def format_list_publish(
         self,
         model_index: QtCore.QModelIndex,
@@ -100,8 +108,7 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         """
         sg_data = self.shotgun_model.get_sg_data(model_index)
         publish_type = self.shotgun_model.get_sanitized_data(
-            model_index,
-            self.tk_multi_loader.model_latestpublish.SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE,
+            model_index, self.publish_type_name_role
         )
 
         main_text = "<b>%s</b>" % (sg_data.get("name") or "Unnamed")
@@ -264,8 +271,7 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         """
         sg_data = self.shotgun_model.get_sg_data(model_index)
         publish_type = self.shotgun_model.get_sanitized_data(
-            model_index,
-            self.tk_multi_loader.model_latestpublish.SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE,
+            model_index, self.publish_type_name_role
         )
 
         header_text = ""
@@ -436,3 +442,121 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             author_str = "Unspecified User"
         body_str = "<i>%s</i>: %s<br>" % (author_str, desc_str)
         widget.set_text(header_str, body_str)
+
+    def publish_details_table_html(
+        self,
+        status_model: SgStatusModel,
+        item: shotgun_model.ShotgunStandardItem,
+        sg_data,
+    ) -> str:
+        """Return ``<table>...</table>`` HTML for the details table for a publish."""
+        if sg_data.get("name") is None:
+            name_str = "No Name"
+        else:
+            name_str = sg_data.get("name")
+
+        type_str = self.shotgun_model.get_sanitized_data(
+            item, self.publish_type_name_role
+        )
+
+        msg = ""
+        msg += _make_table_row("Name", name_str)
+        msg += _make_table_row("Type", type_str)
+
+        version = sg_data.get("version_number")
+        vers_str = "%03d" % version if version is not None else "N/A"
+
+        msg += _make_table_row("Version", "%s" % vers_str)
+
+        if sg_data.get("entity"):
+            display_name = self.shotgun_globals.get_type_display_name(
+                sg_data.get("entity").get("type")
+            )
+            entity_str = "<b>%s</b> %s" % (
+                display_name,
+                sg_data.get("entity").get("name"),
+            )
+            msg += _make_table_row("Link", entity_str)
+
+        # sort out the task label
+        if sg_data.get("task"):
+
+            if sg_data.get("task.Task.content") is None:
+                task_name_str = "Unnamed"
+            else:
+                task_name_str = sg_data.get("task.Task.content")
+
+            if sg_data.get("task.Task.sg_status_list") is None:
+                task_status_str = "No Status"
+            else:
+                task_status_code = sg_data.get("task.Task.sg_status_list")
+                task_status_str = status_model.get_long_name(task_status_code)
+
+            msg += _make_table_row("Task", "%s (%s)" % (task_name_str, task_status_str))
+
+        # if there is a version associated, get the status for this
+        if sg_data.get("version.Version.sg_status_list"):
+            task_status_code = sg_data.get("version.Version.sg_status_list")
+            task_status_str = status_model.get_long_name(task_status_code)
+            msg += _make_table_row("Review", task_status_str)
+
+        return "<table>%s</table>" % msg
+
+    def folder_details_table_html(
+        self,
+        status_model: SgStatusModel,
+        item: shotgun_model.ShotgunStandardItem,
+        sg_data,
+    ) -> str:
+        """Return ``<table>...</table>`` HTML for the details table for a folder.
+
+        Usually triggered when ``item.data(SgLatestPublishModel.IS_FOLDER_ROLE)``
+        evaluates to True during the setup of the details panel.
+        """
+
+        status_code = sg_data.get("sg_status_list")
+        if status_code is None:
+            status_name = "No Status"
+        else:
+            status_name = status_model.get_long_name(status_code)
+
+        status_color = status_model.get_color_str(status_code)
+        if status_color:
+            status_name = "%s&nbsp;<span style='color: rgb(%s)'>&#9608;</span>" % (
+                status_name,
+                status_color,
+            )
+
+        if sg_data.get("description"):
+            desc_str = sg_data.get("description")
+        else:
+            desc_str = "No description entered."
+
+        msg = ""
+        display_name = self.shotgun_globals.get_type_display_name(sg_data["type"])
+        msg += _make_table_row("Name", "%s %s" % (display_name, sg_data.get("code")))
+        msg += _make_table_row("Status", status_name)
+        msg += _make_table_row("Description", desc_str)
+        return "<table>%s</table>" % msg
+
+    def blank_details_table_html(
+        self,
+        status_model: SgStatusModel,
+        item: shotgun_model.ShotgunStandardItem,
+    ) -> str:
+        """Return ``<table>...</table>`` HTML for the default/blank details table.
+
+        Usually triggered when ``item.get_sg_data()`` returns None during the setup of
+        the details panel.
+        """
+        return "<table>%s</table>" % _make_table_row("Name", item.text())
+
+
+def _make_table_row(left, right):
+    """
+    Helper method to make a detail table row
+    """
+    return "<tr><td><b style='color:#2C93E2'>%s</b>&nbsp;</td><td>%s</td></tr>" % (
+        left,
+        right,
+    )

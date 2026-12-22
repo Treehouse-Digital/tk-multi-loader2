@@ -9,10 +9,13 @@
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
 
+from functools import partial
+
 import sgtk
 from sgtk import TankError
 from sgtk.platform.qt import QtCore, QtGui
 
+from .hooks.format_publishes import BaseFormatPublishes
 from .model_hierarchy import SgHierarchyModel
 from .model_entity import SgEntityModel
 from .model_latestpublish import SgLatestPublishModel
@@ -743,15 +746,6 @@ class AppDialog(QtGui.QWidget):
         Sets up the details panel with info for a given item.
         """
 
-        def __make_table_row(left, right):
-            """
-            Helper method to make a detail table row
-            """
-            return (
-                "<tr><td><b style='color:#2C93E2'>%s</b>&nbsp;</td><td>%s</td></tr>"
-                % (left, right)
-            )
-
         def __set_publish_ui_visibility(is_publish):
             """
             Helper method to enable disable publish specific details UI
@@ -802,58 +796,39 @@ class AppDialog(QtGui.QWidget):
             self.ui.details_image.setPixmap(thumb_pixmap)
 
             sg_data = item.get_sg_data()
+            call_method = partial(
+                sgtk.platform.current_bundle().execute_hook_method,
+                "format_publishes_hook",
+                base_class=BaseFormatPublishes,
+                item=item,
+                status_model=self._status_model,
+            )
 
             if sg_data is None:
+                # blank out the version history
+                __set_publish_ui_visibility(False)
+
                 # an item which doesn't have any sg data directly associated
                 # typically an item higher up the tree
                 # just use the default text
-                folder_name = __make_table_row("Name", item.text())
-                self.ui.details_header.setText("<table>%s</table>" % folder_name)
-                __set_publish_ui_visibility(False)
-
+                table_html = call_method("blank_details_table_html")
+                self.ui.details_header.setText(table_html)
             elif item.data(SgLatestPublishModel.IS_FOLDER_ROLE):
-                # folder with sg data - basically a leaf node in the entity tree
-
-                status_code = sg_data.get("sg_status_list")
-                if status_code is None:
-                    status_name = "No Status"
-                else:
-                    status_name = self._status_model.get_long_name(status_code)
-
-                status_color = self._status_model.get_color_str(status_code)
-                if status_color:
-                    status_name = (
-                        "%s&nbsp;<span style='color: rgb(%s)'>&#9608;</span>"
-                        % (status_name, status_color)
-                    )
-
-                if sg_data.get("description"):
-                    desc_str = sg_data.get("description")
-                else:
-                    desc_str = "No description entered."
-
-                msg = ""
-                display_name = shotgun_globals.get_type_display_name(sg_data["type"])
-                msg += __make_table_row(
-                    "Name", "%s %s" % (display_name, sg_data.get("code"))
-                )
-                msg += __make_table_row("Status", status_name)
-                msg += __make_table_row("Description", desc_str)
-                self.ui.details_header.setText("<table>%s</table>" % msg)
-
                 # blank out the version history
                 __set_publish_ui_visibility(False)
-                self._publish_history_model.clear()
 
+                # folder with sg data - basically a leaf node in the entity tree
+                table_html = call_method("folder_details_table_html", sg_data=sg_data)
+                self.ui.details_header.setText(table_html)
+
+                self._publish_history_model.clear()
             else:
                 # this is a publish!
                 __set_publish_ui_visibility(True)
 
-                sg_item = item.get_sg_data()
-
                 # sort out the actions button
                 actions = self._action_manager.get_actions_for_publish(
-                    sg_item, self._action_manager.UI_AREA_DETAILS
+                    sg_data, self._action_manager.UI_AREA_DETAILS
                 )
                 if len(actions) == 0:
                     self.ui.detail_actions_btn.setVisible(False)
@@ -865,11 +840,11 @@ class AppDialog(QtGui.QWidget):
                         self._details_action_menu.addAction(a)
 
                 # if there is an associated version, show the play button
-                if sg_item.get("version"):
+                if sg_data.get("version"):
                     sg_url = sgtk.platform.current_bundle().shotgun.base_url
                     url = "%s/page/media_center?type=Version&id=%d" % (
                         sg_url,
-                        sg_item["version"]["id"],
+                        sg_data["version"]["id"],
                     )
 
                     self.ui.detail_playback_btn.setVisible(True)
@@ -878,64 +853,10 @@ class AppDialog(QtGui.QWidget):
                     self.ui.detail_playback_btn.setVisible(False)
                     self._current_version_detail_playback_url = None
 
-                if sg_item.get("name") is None:
-                    name_str = "No Name"
-                else:
-                    name_str = sg_item.get("name")
-
-                type_str = shotgun_model.get_sanitized_data(
-                    item, SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE
-                )
-
-                msg = ""
-                msg += __make_table_row("Name", name_str)
-                msg += __make_table_row("Type", type_str)
-
-                version = sg_item.get("version_number")
-                vers_str = "%03d" % version if version is not None else "N/A"
-
-                msg += __make_table_row("Version", "%s" % vers_str)
-
-                if sg_item.get("entity"):
-                    display_name = shotgun_globals.get_type_display_name(
-                        sg_item.get("entity").get("type")
-                    )
-                    entity_str = "<b>%s</b> %s" % (
-                        display_name,
-                        sg_item.get("entity").get("name"),
-                    )
-                    msg += __make_table_row("Link", entity_str)
-
-                # sort out the task label
-                if sg_item.get("task"):
-
-                    if sg_item.get("task.Task.content") is None:
-                        task_name_str = "Unnamed"
-                    else:
-                        task_name_str = sg_item.get("task.Task.content")
-
-                    if sg_item.get("task.Task.sg_status_list") is None:
-                        task_status_str = "No Status"
-                    else:
-                        task_status_code = sg_item.get("task.Task.sg_status_list")
-                        task_status_str = self._status_model.get_long_name(
-                            task_status_code
-                        )
-
-                    msg += __make_table_row(
-                        "Task", "%s (%s)" % (task_name_str, task_status_str)
-                    )
-
-                # if there is a version associated, get the status for this
-                if sg_item.get("version.Version.sg_status_list"):
-                    task_status_code = sg_item.get("version.Version.sg_status_list")
-                    task_status_str = self._status_model.get_long_name(task_status_code)
-                    msg += __make_table_row("Review", task_status_str)
-
-                self.ui.details_header.setText("<table>%s</table>" % msg)
+                table_html = call_method("folder_details_table_html", sg_data=sg_data)
+                self.ui.details_header.setText(table_html)
 
                 # tell details pane to load stuff
-                sg_data = item.get_sg_data()
                 self._publish_history_model.load_data(sg_data)
 
             self.ui.details_header.updateGeometry()
