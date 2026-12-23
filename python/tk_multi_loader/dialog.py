@@ -816,8 +816,7 @@ class AppDialog(QtGui.QWidget):
                 # an item which doesn't have any sg data directly associated
                 # typically an item higher up the tree
                 # just use the default text
-                table_html = call_method("blank_details_table_html")
-                self.ui.details_header.setText(table_html)
+                call_method("configure_blank_details")
             elif item.data(SgLatestPublishModel.IS_FOLDER_ROLE):
                 # blank out the version history
                 __set_publish_ui_visibility(False)
