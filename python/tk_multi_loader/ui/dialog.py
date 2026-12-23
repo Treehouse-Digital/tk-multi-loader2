@@ -3,25 +3,23 @@
 ################################################################################
 ## Form generated from reading UI file 'dialog.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.8.3
+## Created by: Qt User Interface Compiler version 5.15.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
-    QMetaObject, QObject, QPoint, QRect,
-    QSize, QTime, QUrl, Qt)
-from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
-    QFont, QFontDatabase, QGradient, QIcon,
-    QImage, QKeySequence, QLinearGradient, QPainter,
-    QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDialog,
-    QFrame, QHBoxLayout, QLabel, QListView,
-    QSizePolicy, QSlider, QSpacerItem, QSplitter,
-    QTabWidget, QToolButton, QVBoxLayout, QWidget)
+from tank.platform.qt import QtCore
+for name, cls in QtCore.__dict__.items():
+    if isinstance(cls, type): globals()[name] = cls
+
+from tank.platform.qt import QtGui
+for name, cls in QtGui.__dict__.items():
+    if isinstance(cls, type): globals()[name] = cls
+
 
 from ..framework_qtwidgets import FilterMenuButton
-from . import resources_rc
+
+from  . import resources_rc
 
 class Ui_Dialog(object):
     def setupUi(self, Dialog):
@@ -32,7 +30,7 @@ class Ui_Dialog(object):
         self.verticalLayout_5.setObjectName(u"verticalLayout_5")
         self.splitter = QSplitter(Dialog)
         self.splitter.setObjectName(u"splitter")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.splitter.sizePolicy().hasHeightForWidth())
@@ -148,7 +146,7 @@ class Ui_Dialog(object):
 
         self.publish_type_list = QListView(self.left_area_widget)
         self.publish_type_list.setObjectName(u"publish_type_list")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
         sizePolicy1.setHorizontalStretch(0)
         sizePolicy1.setVerticalStretch(0)
         sizePolicy1.setHeightForWidth(self.publish_type_list.sizePolicy().hasHeightForWidth())
@@ -159,7 +157,7 @@ class Ui_Dialog(object):
 "            padding: 5px;\n"
 "          }")
         self.publish_type_list.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.publish_type_list.setProperty(u"showDropIndicator", False)
+        self.publish_type_list.setProperty("showDropIndicator", False)
         self.publish_type_list.setSelectionMode(QAbstractItemView.NoSelection)
         self.publish_type_list.setUniformItemSizes(True)
 
@@ -170,7 +168,7 @@ class Ui_Dialog(object):
         self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
         self.check_all = QToolButton(self.left_area_widget)
         self.check_all.setObjectName(u"check_all")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        sizePolicy2 = QSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         sizePolicy2.setHorizontalStretch(0)
         sizePolicy2.setVerticalStretch(0)
         sizePolicy2.setHeightForWidth(self.check_all.sizePolicy().hasHeightForWidth())
@@ -196,7 +194,7 @@ class Ui_Dialog(object):
         self.cog_button = QToolButton(self.left_area_widget)
         self.cog_button.setObjectName(u"cog_button")
         icon = QIcon()
-        icon.addFile(u":/res/gear.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon.addFile(u":/res/gear.png", QSize(), QIcon.Normal, QIcon.Off)
         self.cog_button.setIcon(icon)
         self.cog_button.setIconSize(QSize(20, 16))
         self.cog_button.setPopupMode(QToolButton.InstantPopup)
@@ -219,7 +217,7 @@ class Ui_Dialog(object):
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.entity_breadcrumbs = QLabel(self.middle_area_widget)
         self.entity_breadcrumbs.setObjectName(u"entity_breadcrumbs")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         sizePolicy3.setHorizontalStretch(0)
         sizePolicy3.setVerticalStretch(0)
         sizePolicy3.setHeightForWidth(self.entity_breadcrumbs.sizePolicy().hasHeightForWidth())
@@ -228,7 +226,7 @@ class Ui_Dialog(object):
 
         self.horizontalLayout_2.addWidget(self.entity_breadcrumbs)
 
-        self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
+        self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Ignored, QSizePolicy.Minimum)
 
         self.horizontalLayout_2.addItem(self.horizontalSpacer_5)
 
@@ -236,7 +234,7 @@ class Ui_Dialog(object):
         self.thumbnail_mode.setObjectName(u"thumbnail_mode")
         self.thumbnail_mode.setMinimumSize(QSize(0, 26))
         icon1 = QIcon()
-        icon1.addFile(u":/res/mode_switch_thumb_active.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon1.addFile(u":/res/mode_switch_thumb_active.png", QSize(), QIcon.Normal, QIcon.Off)
         self.thumbnail_mode.setIcon(icon1)
         self.thumbnail_mode.setCheckable(True)
         self.thumbnail_mode.setChecked(True)
@@ -247,7 +245,7 @@ class Ui_Dialog(object):
         self.list_mode.setObjectName(u"list_mode")
         self.list_mode.setMinimumSize(QSize(26, 26))
         icon2 = QIcon()
-        icon2.addFile(u":/res/mode_switch_card.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon2.addFile(u":/res/mode_switch_card.png", QSize(), QIcon.Normal, QIcon.Off)
         self.list_mode.setIcon(icon2)
         self.list_mode.setCheckable(True)
 
@@ -264,7 +262,7 @@ class Ui_Dialog(object):
         self.search_publishes.setObjectName(u"search_publishes")
         self.search_publishes.setMinimumSize(QSize(0, 26))
         icon3 = QIcon()
-        icon3.addFile(u":/res/search.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon3.addFile(u":/res/search.png", QSize(), QIcon.Normal, QIcon.Off)
         self.search_publishes.setIcon(icon3)
         self.search_publishes.setCheckable(True)
 
@@ -308,7 +306,7 @@ class Ui_Dialog(object):
 
         self.horizontalLayout_4.addWidget(self.show_sub_items)
 
-        self.horizontalSpacer_3 = QSpacerItem(128, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.horizontalSpacer_3 = QSpacerItem(128, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
 
         self.horizontalLayout_4.addItem(self.horizontalSpacer_3)
 
@@ -353,7 +351,7 @@ class Ui_Dialog(object):
         self.splitter.addWidget(self.middle_area_widget)
         self.details = QSplitter(self.splitter)
         self.details.setObjectName(u"details")
-        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         sizePolicy4.setHorizontalStretch(0)
         sizePolicy4.setVerticalStretch(0)
         sizePolicy4.setHeightForWidth(self.details.sizePolicy().hasHeightForWidth())
@@ -368,7 +366,7 @@ class Ui_Dialog(object):
         self.verticalLayout_7.setContentsMargins(0, 0, 0, 0)
         self.details_image = QLabel(self.widget)
         self.details_image.setObjectName(u"details_image")
-        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy5 = QSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         sizePolicy5.setHorizontalStretch(0)
         sizePolicy5.setVerticalStretch(0)
         sizePolicy5.setHeightForWidth(self.details_image.sizePolicy().hasHeightForWidth())
@@ -398,7 +396,7 @@ class Ui_Dialog(object):
         self.detail_playback_btn.setMinimumSize(QSize(55, 55))
         self.detail_playback_btn.setMaximumSize(QSize(55, 55))
         icon4 = QIcon()
-        icon4.addFile(u":/res/play_icon.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon4.addFile(u":/res/play_icon.png", QSize(), QIcon.Normal, QIcon.Off)
         self.detail_playback_btn.setIcon(icon4)
         self.detail_playback_btn.setIconSize(QSize(40, 40))
         self.detail_playback_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
@@ -414,7 +412,7 @@ class Ui_Dialog(object):
 
         self.verticalLayout_4.addWidget(self.detail_actions_btn)
 
-        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
         self.verticalLayout_4.addItem(self.verticalSpacer)
 
