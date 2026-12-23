@@ -9,7 +9,8 @@
 .. versionadded:: 1.25.6-th.1.1.0
 
 This is called by the various delegate classes to format the text used for the
-list/thumbnail views.
+list/thumbnail/history views, matching original logic as of ``v1.25.6``, including any
+hard-coded colors, HTML formatting, etc.
 
 Having it as a hook allows for customization depending on the context this Loader app is
 running in e.g.:
@@ -17,7 +18,17 @@ running in e.g.:
 - An asset library project vs a production VFX project
 - Different DCCs
 - Highlight specific publishes related to current shot/asset
+- Customise the details label widget
+- Customise (non-selected) publish items' tooltips
 
+``sg_data`` has been chosen as the standardised name here for any SG data associated or
+fetched for a given publish item i.e. via any of::
+
+    shotgun_model.get_sg_data(model_index)
+    item.get_sg_data()
+
+Elsewhere, this data may be referred interchangeably as variables named ``sg_item`` or
+``sg_data``.
 """
 
 from __future__ import annotations
@@ -31,8 +42,11 @@ from sgtk.platform.qt import QtCore
 __all__ = ("BaseFormatPublishes",)
 
 if TYPE_CHECKING:
+    from sgtk.platform.qt import QtGui  # sgtk binds widgets to Qt4-style QtGui
+    from tk_multi_loader.delegate_publish_history import PublishHistoryWidget
     from tk_multi_loader.delegate_publish_list import PublishListWidget
     from tk_multi_loader.delegate_publish_thumb import PublishThumbWidget
+    from tk_multi_loader.model_status import SgStatusModel
 
 
 class BaseFormatPublishes(sgtk.get_hook_baseclass()):
@@ -72,6 +86,13 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             "tk_multi_loader"
         )
 
+    @property
+    def publish_type_name_role(self) -> str:
+        """Alias to ``SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE``."""
+        return (
+            self.tk_multi_loader.model_latestpublish.SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE
+        )
+
     def format_list_publish(
         self,
         model_index: QtCore.QModelIndex,
@@ -87,20 +108,19 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the list view in respect to returned (main_text, small_text):
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
 
         """
         sg_data = self.shotgun_model.get_sg_data(model_index)
         publish_type = self.shotgun_model.get_sanitized_data(
-            model_index,
-            self.tk_multi_loader.model_latestpublish.SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE,
+            model_index, self.publish_type_name_role
         )
 
         main_text = "<b>%s</b>" % (sg_data.get("name") or "Unnamed")
@@ -170,14 +190,14 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the list view in respect to returned (main_text, small_text):
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
-             -------------------------------------------------
-            | Thumbnail | main_text                           |
-            |           | small_text                          |
-             -------------------------------------------------
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
+            ┌───────────┬─────────────────────────────────────┐
+            │ Thumbnail │ main_text                           │
+            │           │ small_text                          │
+            └───────────┴─────────────────────────────────────┘
 
         """
         sg_data, field_value = self.tk_multi_loader.model_item_data.get_item_data(
@@ -250,21 +270,20 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the thumbnail view in respect to returned (header_text, details_text):
-             --------------    --------------    --------------
-            |              |  |              |  |              |
-            |              |  |              |  |              |
-            |  Thumbnail   |  |  Thumbnail   |  |  Thumbnail   |
-            |              |  |              |  |              |
-            |______________|  |______________|  |______________|
-            | header_text  |  | header_text  |  | header_text  |
-            | details_text |  | details_text |  | details_text |
-             --------------    --------------    --------------
+            ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+            │              │  │              │  │              │
+            │              │  │              │  │              │
+            │  Thumbnail   │  │  Thumbnail   │  │  Thumbnail   │
+            │              │  │              │  │              │
+            ├──────────────┤  ├──────────────┤  ├──────────────┤
+            │ header_text  │  │ header_text  │  │ header_text  │
+            │ details_text │  │ details_text │  │ details_text │
+            └──────────────┘  └──────────────┘  └──────────────┘
 
         """
         sg_data = self.shotgun_model.get_sg_data(model_index)
         publish_type = self.shotgun_model.get_sanitized_data(
-            model_index,
-            self.tk_multi_loader.model_latestpublish.SgLatestPublishModel.PUBLISH_TYPE_NAME_ROLE,
+            model_index, self.publish_type_name_role
         )
 
         header_text = ""
@@ -339,15 +358,15 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         .. code-block:: text
 
             Layout of the thumbnail view in respect to returned (header_text, details_text):
-             --------------    --------------    --------------
-            |              |  |              |  |              |
-            |              |  |              |  |              |
-            |  Thumbnail   |  |  Thumbnail   |  |  Thumbnail   |
-            |              |  |              |  |              |
-            |______________|  |______________|  |______________|
-            | header_text  |  | header_text  |  | header_text  |
-            | details_text |  | details_text |  | details_text |
-             --------------    --------------    --------------
+            ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+            │              │  │              │  │              │
+            │              │  │              │  │              │
+            │  Thumbnail   │  │  Thumbnail   │  │  Thumbnail   │
+            │              │  │              │  │              │
+            ├──────────────┤  ├──────────────┤  ├──────────────┤
+            │ header_text  │  │ header_text  │  │ header_text  │
+            │ details_text │  │ details_text │  │ details_text │
+            └──────────────┘  └──────────────┘  └──────────────┘
 
         """
         sg_data, field_value = self.tk_multi_loader.model_item_data.get_item_data(
@@ -394,3 +413,210 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             header_text = field_value
 
         widget.set_text(header_text, details_text)
+
+    def format_history_publish(
+        self,
+        model_index: QtCore.QModelIndex,
+        widget: PublishHistoryWidget,
+    ) -> None:
+        """Format the per-version (history row) widget at the given index.
+
+        .. code-block:: text
+
+            Layout of the history view in respect to returned (header_text, body_text):
+
+            <table>... from *_details_table_html() ... </table>
+
+            ┌───────────┬────────────────────┐
+            │ Thumbnail │ header_str         │
+            │           │ body_str           │
+            └───────────┴────────────────────┘
+            ┌───────────┬────────────────────┐
+            │ Thumbnail │ header_str         │
+            │           │ body_str           │
+            └───────────┴────────────────────┘
+
+        """
+        sg_data = self.shotgun_model.get_sg_data(model_index)
+
+        header_str = "<b style='color:#2C93E2'>Version %03d</b>" % (
+            sg_data.get("version_number") or 0
+        )
+
+        try:
+            created_unixtime = sg_data.get("created_at")
+            date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
+                "%Y-%m-%d %H:%M"
+            )
+            header_str += "&nbsp;&nbsp;<small>(%s)</small>" % date_str
+        except:
+            pass
+
+        # set the little description bit next to the artist icon
+        desc_str = sg_data.get("description") or "No Description Given"
+        # created_by is set to None if the user has been deleted.
+        if sg_data.get("created_by") and sg_data["created_by"].get("name"):
+            author_str = sg_data["created_by"].get("name")
+        else:
+            author_str = "Unspecified User"
+        body_str = "<i>%s</i>: %s<br>" % (author_str, desc_str)
+        widget.set_text(header_str, body_str)
+
+    def configure_publish_details(
+        self,
+        label_widget: QtGui.QLabel,
+        status_model: SgStatusModel,
+        item: shotgun_model.ShotgunStandardItem,
+        sg_data: dict,
+    ) -> None:
+        """Configure the details label widget for a PublishFile."""
+        if sg_data.get("name") is None:
+            name_str = "No Name"
+        else:
+            name_str = sg_data.get("name")
+
+        type_str = self.shotgun_model.get_sanitized_data(
+            item, self.publish_type_name_role
+        )
+
+        msg = ""
+        msg += _make_table_row("Name", name_str)
+        msg += _make_table_row("Type", type_str)
+
+        version = sg_data.get("version_number")
+        vers_str = "%03d" % version if version is not None else "N/A"
+
+        msg += _make_table_row("Version", "%s" % vers_str)
+
+        if sg_data.get("entity"):
+            display_name = self.shotgun_globals.get_type_display_name(
+                sg_data.get("entity").get("type")
+            )
+            entity_str = "<b>%s</b> %s" % (
+                display_name,
+                sg_data.get("entity").get("name"),
+            )
+            msg += _make_table_row("Link", entity_str)
+
+        # sort out the task label
+        if sg_data.get("task"):
+
+            if sg_data.get("task.Task.content") is None:
+                task_name_str = "Unnamed"
+            else:
+                task_name_str = sg_data.get("task.Task.content")
+
+            if sg_data.get("task.Task.sg_status_list") is None:
+                task_status_str = "No Status"
+            else:
+                task_status_code = sg_data.get("task.Task.sg_status_list")
+                task_status_str = status_model.get_long_name(task_status_code)
+
+            msg += _make_table_row("Task", "%s (%s)" % (task_name_str, task_status_str))
+
+        # if there is a version associated, get the status for this
+        if sg_data.get("version.Version.sg_status_list"):
+            task_status_code = sg_data.get("version.Version.sg_status_list")
+            task_status_str = status_model.get_long_name(task_status_code)
+            msg += _make_table_row("Review", task_status_str)
+
+        label_widget.setText("<table>%s</table>" % msg)
+
+    def configure_folder_details(
+        self,
+        label_widget: QtGui.QLabel,
+        status_model: SgStatusModel,
+        item: shotgun_model.ShotgunStandardItem,
+        sg_data: dict,
+    ) -> str:
+        """Configure the details label widget for a folder.
+
+        Usually triggered when ``item.data(SgLatestPublishModel.IS_FOLDER_ROLE)``
+        evaluates to True during the setup of the details panel.
+        """
+
+        status_code = sg_data.get("sg_status_list")
+        if status_code is None:
+            status_name = "No Status"
+        else:
+            status_name = status_model.get_long_name(status_code)
+
+        status_color = status_model.get_color_str(status_code)
+        if status_color:
+            status_name = "%s&nbsp;<span style='color: rgb(%s)'>&#9608;</span>" % (
+                status_name,
+                status_color,
+            )
+
+        if sg_data.get("description"):
+            desc_str = sg_data.get("description")
+        else:
+            desc_str = "No description entered."
+
+        msg = ""
+        display_name = self.shotgun_globals.get_type_display_name(sg_data["type"])
+        msg += _make_table_row("Name", "%s %s" % (display_name, sg_data.get("code")))
+        msg += _make_table_row("Status", status_name)
+        msg += _make_table_row("Description", desc_str)
+        label_widget.setText("<table>%s</table>" % msg)
+
+    def configure_blank_details(
+        self,
+        label_widget: QtGui.QLabel,
+        status_model: SgStatusModel,
+        item: shotgun_model.ShotgunStandardItem,
+    ) -> str:
+        """Configure the details label widget for a default/blank item.
+
+        Usually triggered when ``item.get_sg_data()`` returns None during the setup of
+        the details panel.
+        """
+        label_widget.setText("<table>%s</table>" % _make_table_row("Name", item.text()))
+
+    def publish_item_tooltip_text(self, sg_data: dict) -> str:
+        """Calculate the tooltip text for a publish item.
+
+        This is usually triggered when the item is created.
+        """
+        tooltip = "<b>Name:</b> %s" % (sg_data.get("code") or "No name given.")
+
+        # Version 012 by John Smith at 2014-02-23 10:34
+        if not isinstance(sg_data.get("created_at"), datetime.datetime):
+            created_unixtime = sg_data.get("created_at") or 0
+            date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
+                "%Y-%m-%d %H:%M"
+            )
+        else:
+            date_str = sg_data.get("created_at").strftime("%Y-%m-%d %H:%M")
+
+        # created_by is set to None if the user has been deleted.
+        if sg_data.get("created_by") and sg_data["created_by"].get("name"):
+            author_str = sg_data["created_by"].get("name")
+        else:
+            author_str = "Unspecified User"
+
+        version = sg_data.get("version_number")
+        vers_str = "%03d" % version if version is not None else "N/A"
+
+        tooltip += "<br><br><b>Version:</b> %s by %s at %s" % (
+            vers_str,
+            author_str,
+            date_str,
+        )
+        tooltip += "<br><br><b>Path:</b> %s" % (
+            (sg_data.get("path") or {}).get("local_path")
+        )
+        tooltip += "<br><br><b>Description:</b> %s" % (
+            sg_data.get("description") or "No description given."
+        )
+        return tooltip
+
+
+def _make_table_row(left, right):
+    """
+    Helper method to make a detail table row
+    """
+    return "<tr><td><b style='color:#2C93E2'>%s</b>&nbsp;</td><td>%s</td></tr>" % (
+        left,
+        right,
+    )

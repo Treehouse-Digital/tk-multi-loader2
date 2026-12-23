@@ -12,7 +12,6 @@ from collections import defaultdict
 from sgtk.platform.qt import QtCore, QtGui
 
 import sgtk
-import datetime
 from . import utils, constants
 from . import model_item_data
 
@@ -47,6 +46,14 @@ class SgLatestPublishModel(ShotgunModel):
         self._associated_items = {}
 
         app = sgtk.platform.current_bundle()
+
+        # Avoid cyclic imports
+        from .hooks.format_publishes import BaseFormatPublishes
+
+        self._format_hook = app.create_hook_instance(
+            app.get_setting("format_publishes_hook"),
+            base_class=BaseFormatPublishes,
+        )
 
         # init base class
         ShotgunModel.__init__(
@@ -220,39 +227,7 @@ class SgLatestPublishModel(ShotgunModel):
         :param item: ShotgunStandardItem associated with the publish.
         :param sg_item: Publish information from Shotgun.
         """
-        tooltip = "<b>Name:</b> %s" % (sg_item.get("code") or "No name given.")
-
-        # Version 012 by John Smith at 2014-02-23 10:34
-        if not isinstance(sg_item.get("created_at"), datetime.datetime):
-            created_unixtime = sg_item.get("created_at") or 0
-            date_str = datetime.datetime.fromtimestamp(created_unixtime).strftime(
-                "%Y-%m-%d %H:%M"
-            )
-        else:
-            date_str = sg_item.get("created_at").strftime("%Y-%m-%d %H:%M")
-
-        # created_by is set to None if the user has been deleted.
-        if sg_item.get("created_by") and sg_item["created_by"].get("name"):
-            author_str = sg_item["created_by"].get("name")
-        else:
-            author_str = "Unspecified User"
-
-        version = sg_item.get("version_number")
-        vers_str = "%03d" % version if version is not None else "N/A"
-
-        tooltip += "<br><br><b>Version:</b> %s by %s at %s" % (
-            vers_str,
-            author_str,
-            date_str,
-        )
-        tooltip += "<br><br><b>Path:</b> %s" % (
-            (sg_item.get("path") or {}).get("local_path")
-        )
-        tooltip += "<br><br><b>Description:</b> %s" % (
-            sg_item.get("description") or "No description given."
-        )
-
-        item.setToolTip(tooltip)
+        item.setToolTip(self._format_hook.publish_item_tooltip_text(sg_item))
 
     ############################################################################################
     # private methods

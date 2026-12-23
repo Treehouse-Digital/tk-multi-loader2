@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 These track the only functional differences between SG/upstream and our own fork.
 
 
+## [1.25.6-th.1.3.0] - 2026-12-23
+
+### Added
+
+- `format_publishes` hook `publish_item_tooltip_text` method for calculating the (Qt HTML) tooltip text for SG data of a publish item.
+- `format_publishes` hook `format_history_publish` method for formatting each entry in "Complete Version History" view
+- `format_publishes` hook methods for customizing the details label widget when a single item is selected:
+  - `configure_publish_details` when selected a PublishedFile
+  - `configure_folder_details` when selected a folder
+  - `configure_blank_details` when selected item has no SG data related to it
+
+### Changed
+
+- Moved dialog's details label customization into the `format_publishes` hook
+- Moved tooltip text calculation for publish items into the `format_publishes` hook
+- Moved history publish formatting into the `format_publishes` hook
+
+
 ## [1.25.6-th.1.2.0] - 2026-09-17
 
 ### Changed
