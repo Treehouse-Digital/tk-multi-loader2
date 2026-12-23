@@ -795,15 +795,20 @@ class AppDialog(QtGui.QWidget):
             thumb_pixmap = item.icon().pixmap(512)
             self.ui.details_image.setPixmap(thumb_pixmap)
 
-            sg_data = item.get_sg_data()
             call_method = partial(
                 sgtk.platform.current_bundle().execute_hook_method,
                 "format_publishes_hook",
                 base_class=BaseFormatPublishes,
-                item=item,
+                # tk-core's execute_hook_method passes arguments unconventionally, so we
+                # must pass positional arguments as keyword arguments.
+                # Expose label widget directly to allow for more flexibility for authors
+                # when rendering the details
+                label_widget=self.ui.details_header,
                 status_model=self._status_model,
+                item=item,
             )
 
+            sg_data = item.get_sg_data()
             if sg_data is None:
                 # blank out the version history
                 __set_publish_ui_visibility(False)
@@ -818,8 +823,7 @@ class AppDialog(QtGui.QWidget):
                 __set_publish_ui_visibility(False)
 
                 # folder with sg data - basically a leaf node in the entity tree
-                table_html = call_method("folder_details_table_html", sg_data=sg_data)
-                self.ui.details_header.setText(table_html)
+                call_method("configure_folder_details", sg_data=sg_data)
 
                 self._publish_history_model.clear()
             else:
@@ -853,8 +857,7 @@ class AppDialog(QtGui.QWidget):
                     self.ui.detail_playback_btn.setVisible(False)
                     self._current_version_detail_playback_url = None
 
-                table_html = call_method("publish_details_table_html", sg_data=sg_data)
-                self.ui.details_header.setText(table_html)
+                call_method("configure_publish_details", sg_data=sg_data)
 
                 # tell details pane to load stuff
                 self._publish_history_model.load_data(sg_data)

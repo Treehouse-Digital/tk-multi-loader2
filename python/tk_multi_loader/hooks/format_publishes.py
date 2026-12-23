@@ -42,6 +42,7 @@ from sgtk.platform.qt import QtCore
 __all__ = ("BaseFormatPublishes",)
 
 if TYPE_CHECKING:
+    from sgtk.platform.qt import QtGui  # sgtk binds widgets to Qt4-style QtGui
     from tk_multi_loader.delegate_publish_history import PublishHistoryWidget
     from tk_multi_loader.delegate_publish_list import PublishListWidget
     from tk_multi_loader.delegate_publish_thumb import PublishThumbWidget
@@ -461,13 +462,14 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         body_str = "<i>%s</i>: %s<br>" % (author_str, desc_str)
         widget.set_text(header_str, body_str)
 
-    def publish_details_table_html(
+    def configure_publish_details(
         self,
+        label_widget: QtGui.QLabel,
         status_model: SgStatusModel,
         item: shotgun_model.ShotgunStandardItem,
         sg_data: dict,
-    ) -> str:
-        """Return ``<table>...</table>`` HTML for the details table for a publish."""
+    ) -> None:
+        """Configure the details label widget for a PublishFile."""
         if sg_data.get("name") is None:
             name_str = "No Name"
         else:
@@ -518,15 +520,16 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
             task_status_str = status_model.get_long_name(task_status_code)
             msg += _make_table_row("Review", task_status_str)
 
-        return "<table>%s</table>" % msg
+        label_widget.setText("<table>%s</table>" % msg)
 
-    def folder_details_table_html(
+    def configure_folder_details(
         self,
+        label_widget: QtGui.QLabel,
         status_model: SgStatusModel,
         item: shotgun_model.ShotgunStandardItem,
         sg_data: dict,
     ) -> str:
-        """Return ``<table>...</table>`` HTML for the details table for a folder.
+        """Configure the details label widget for a folder.
 
         Usually triggered when ``item.data(SgLatestPublishModel.IS_FOLDER_ROLE)``
         evaluates to True during the setup of the details panel.
@@ -555,19 +558,20 @@ class BaseFormatPublishes(sgtk.get_hook_baseclass()):
         msg += _make_table_row("Name", "%s %s" % (display_name, sg_data.get("code")))
         msg += _make_table_row("Status", status_name)
         msg += _make_table_row("Description", desc_str)
-        return "<table>%s</table>" % msg
+        label_widget.setText("<table>%s</table>" % msg)
 
-    def blank_details_table_html(
+    def configure_blank_details(
         self,
+        label_widget: QtGui.QLabel,
         status_model: SgStatusModel,
         item: shotgun_model.ShotgunStandardItem,
     ) -> str:
-        """Return ``<table>...</table>`` HTML for the default/blank details table.
+        """Configure the details label widget for a default/blank item.
 
         Usually triggered when ``item.get_sg_data()`` returns None during the setup of
         the details panel.
         """
-        return "<table>%s</table>" % _make_table_row("Name", item.text())
+        label_widget.setText("<table>%s</table>" % _make_table_row("Name", item.text()))
 
     def publish_item_tooltip_text(self, sg_data: dict) -> str:
         """Calculate the tooltip text for a publish item.
