@@ -18,7 +18,7 @@ running in e.g.:
 - An asset library project vs a production VFX project
 - Different DCCs
 - Highlight specific publishes related to current shot/asset
-- Alter details table HTML contents
+- Customise the details label widget
 - Customise (non-selected) publish items' tooltips
 
 ``sg_data`` has been chosen as the standardised name here for any SG data associated or
