@@ -3,19 +3,20 @@
 ################################################################################
 ## Form generated from reading UI file 'open_publish_form.ui'
 ##
-## Created by: Qt User Interface Compiler version 5.15.2
+## Created by: Qt User Interface Compiler version 6.8.3
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from tank.platform.qt import QtCore
-for name, cls in QtCore.__dict__.items():
-    if isinstance(cls, type): globals()[name] = cls
-
-from tank.platform.qt import QtGui
-for name, cls in QtGui.__dict__.items():
-    if isinstance(cls, type): globals()[name] = cls
-
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QPushButton,
+    QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_OpenPublishForm(object):
     def setupUi(self, OpenPublishForm):
@@ -36,15 +37,15 @@ class Ui_OpenPublishForm(object):
 
         self.break_line = QFrame(OpenPublishForm)
         self.break_line.setObjectName(u"break_line")
-        self.break_line.setFrameShape(QFrame.HLine)
-        self.break_line.setFrameShadow(QFrame.Sunken)
+        self.break_line.setFrameShape(QFrame.Shape.HLine)
+        self.break_line.setFrameShadow(QFrame.Shadow.Sunken)
 
         self.verticalLayout.addWidget(self.break_line)
 
         self.horizontalLayout_3 = QHBoxLayout()
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
         self.horizontalLayout_3.setContentsMargins(12, 8, 12, 12)
-        self.horizontalSpacer = QSpacerItem(0, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+        self.horizontalSpacer = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout_3.addItem(self.horizontalSpacer)
 
