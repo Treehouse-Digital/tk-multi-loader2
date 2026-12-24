@@ -7,7 +7,23 @@ apps.tk-multi-loader2.location:
   type: github_release
   organization: Treehouse-Digital
   repository: tk-multi-loader2
-  version: 1.25.6-th.1.0.0
+  version: 1.25.6-th.1.4.0
+```
+
+## Developing GUI
+
+Currently this still uses PySide2:
+
+```bash
+# Setup venv
+uv venv --python=3.9
+uv pip install PySide2 'git+https://github.com/shotgunsoftware/tk-toolchain.git#egg=tk-toolchain'
+
+# Running Designer app to edit .ui files
+env LD_LIBRARY_PATH="$PWD"/.venv/lib/python3.9/site-packages/PySide2/Qt/lib .venv/bin/pyside2-designer resources/dialog.ui
+
+# Building into .py files
+ .venv/bin/tk-build-qt-resources -u .venv/bin/pyside2-uic -r .venv/bin/pyside2-rcc
 ```
 
 ----

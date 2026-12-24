@@ -349,7 +349,7 @@ class Ui_Dialog(object):
         self.verticalLayout.addLayout(self.horizontalLayout_4)
 
         self.splitter.addWidget(self.middle_area_widget)
-        self.details = QWidget(self.splitter)
+        self.details = QSplitter(self.splitter)
         self.details.setObjectName(u"details")
         sizePolicy4 = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         sizePolicy4.setHorizontalStretch(0)
@@ -358,17 +358,13 @@ class Ui_Dialog(object):
         self.details.setSizePolicy(sizePolicy4)
         self.details.setMinimumSize(QSize(0, 0))
         self.details.setMaximumSize(QSize(16777215, 16777215))
-        self.verticalLayout_3 = QVBoxLayout(self.details)
-        self.verticalLayout_3.setSpacing(2)
-        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
-        self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
-        self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
-
-        self.horizontalLayout.addItem(self.horizontalSpacer)
-
-        self.details_image = QLabel(self.details)
+        self.details.setOrientation(Qt.Vertical)
+        self.widget = QWidget(self.details)
+        self.widget.setObjectName(u"widget")
+        self.verticalLayout_7 = QVBoxLayout(self.widget)
+        self.verticalLayout_7.setObjectName(u"verticalLayout_7")
+        self.verticalLayout_7.setContentsMargins(0, 0, 0, 0)
+        self.details_image = QLabel(self.widget)
         self.details_image.setObjectName(u"details_image")
         sizePolicy5 = QSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         sizePolicy5.setHorizontalStretch(0)
@@ -380,30 +376,22 @@ class Ui_Dialog(object):
         self.details_image.setScaledContents(True)
         self.details_image.setAlignment(Qt.AlignCenter)
 
-        self.horizontalLayout.addWidget(self.details_image)
-
-        self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
-
-        self.horizontalLayout.addItem(self.horizontalSpacer_4)
-
-        self.verticalLayout_3.addLayout(self.horizontalLayout)
+        self.verticalLayout_7.addWidget(self.details_image)
 
         self.horizontalLayout_5 = QHBoxLayout()
         self.horizontalLayout_5.setObjectName(u"horizontalLayout_5")
-        self.details_header = QLabel(self.details)
+        self.details_header = QLabel(self.widget)
         self.details_header.setObjectName(u"details_header")
+        sizePolicy4.setHeightForWidth(self.details_header.sizePolicy().hasHeightForWidth())
+        self.details_header.setSizePolicy(sizePolicy4)
         self.details_header.setAlignment(Qt.AlignLeading|Qt.AlignLeft|Qt.AlignTop)
         self.details_header.setWordWrap(True)
 
         self.horizontalLayout_5.addWidget(self.details_header)
 
-        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
-
-        self.horizontalLayout_5.addItem(self.horizontalSpacer_2)
-
         self.verticalLayout_4 = QVBoxLayout()
         self.verticalLayout_4.setObjectName(u"verticalLayout_4")
-        self.detail_playback_btn = QToolButton(self.details)
+        self.detail_playback_btn = QToolButton(self.widget)
         self.detail_playback_btn.setObjectName(u"detail_playback_btn")
         self.detail_playback_btn.setMinimumSize(QSize(55, 55))
         self.detail_playback_btn.setMaximumSize(QSize(55, 55))
@@ -415,7 +403,7 @@ class Ui_Dialog(object):
 
         self.verticalLayout_4.addWidget(self.detail_playback_btn)
 
-        self.detail_actions_btn = QToolButton(self.details)
+        self.detail_actions_btn = QToolButton(self.widget)
         self.detail_actions_btn.setObjectName(u"detail_actions_btn")
         self.detail_actions_btn.setMinimumSize(QSize(55, 0))
         self.detail_actions_btn.setMaximumSize(QSize(55, 16777215))
@@ -424,14 +412,15 @@ class Ui_Dialog(object):
 
         self.verticalLayout_4.addWidget(self.detail_actions_btn)
 
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+
+        self.verticalLayout_4.addItem(self.verticalSpacer)
+
         self.horizontalLayout_5.addLayout(self.verticalLayout_4)
 
-        self.verticalLayout_3.addLayout(self.horizontalLayout_5)
+        self.verticalLayout_7.addLayout(self.horizontalLayout_5)
 
-        self.verticalLayout_6 = QVBoxLayout()
-        self.verticalLayout_6.setSpacing(2)
-        self.verticalLayout_6.setObjectName(u"verticalLayout_6")
-        self.version_history_label = QLabel(self.details)
+        self.version_history_label = QLabel(self.widget)
         self.version_history_label.setObjectName(u"version_history_label")
         sizePolicy1.setHeightForWidth(self.version_history_label.sizePolicy().hasHeightForWidth())
         self.version_history_label.setSizePolicy(sizePolicy1)
@@ -439,27 +428,16 @@ class Ui_Dialog(object):
         self.version_history_label.setAlignment(Qt.AlignCenter)
         self.version_history_label.setWordWrap(True)
 
-        self.verticalLayout_6.addWidget(self.version_history_label)
+        self.verticalLayout_7.addWidget(self.version_history_label)
 
+        self.verticalLayout_7.setStretch(1, 1)
+        self.details.addWidget(self.widget)
         self.history_view = QListView(self.details)
         self.history_view.setObjectName(u"history_view")
         self.history_view.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.history_view.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.history_view.setUniformItemSizes(True)
-
-        self.verticalLayout_6.addWidget(self.history_view)
-
-        self.verticalLayout_3.addLayout(self.verticalLayout_6)
-
-        self.horizontalLayout_3 = QHBoxLayout()
-        self.horizontalLayout_3.setSpacing(2)
-        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
-        self.horizontalSpacer_6 = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
-
-        self.horizontalLayout_3.addItem(self.horizontalSpacer_6)
-
-        self.verticalLayout_3.addLayout(self.horizontalLayout_3)
-
+        self.details.addWidget(self.history_view)
         self.splitter.addWidget(self.details)
 
         self.verticalLayout_5.addWidget(self.splitter)
