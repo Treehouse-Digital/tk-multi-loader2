@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 These track the only functional differences between SG/upstream and our own fork.
 
 
+## [1.25.6-th.1.4.0] - 2026-12-24
+
+### Changed
+
+- Layout of dialog to use split in details panel so "Complete Version History" view now resizable and can be collapsed
+
+### Fixed
+
+- Details label not able to stretch horizontally
+
+
 ## [1.25.6-th.1.3.0] - 2026-12-23
 
 ### Added
